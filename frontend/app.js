@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:8000";
+const API_URL = "http://192.168.0.105:8000";
 
 let token = localStorage.getItem("access_token");
 let habits = [];

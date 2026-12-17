@@ -32,6 +32,16 @@ services:
       db:
         condition: service_healthy
 
+  frontend:
+    image: nginx:alpine
+    container_name: personal_dashboard_frontend
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+
 volumes:
   postgres_data:
-

@@ -13,6 +13,7 @@ from app.models.user import User
 
 
 RSS_URL = "https://feeds.bbci.co.uk/russian/rss.xml"
+
 INTEREST_KEYWORDS = {
     "smm": [
         "smm",
@@ -30,6 +31,7 @@ INTEREST_KEYWORDS = {
         "съёмка",
         "фотография",
         "фотограф",
+        "фото",
         "видео",
         "видеосъемка",
         "камера",
@@ -38,11 +40,30 @@ INTEREST_KEYWORDS = {
     "здоровье": [
         "здоровье",
         "медицина",
+        "медицинский",
         "врач",
         "болезнь",
         "питание",
         "спорт",
         "психология",
+        "здравоохранение",
+    ],
+    "фотографии": [
+        "фото",
+        "фотография",
+        "фотограф",
+        "съемка",
+        "съёмка",
+        "камера",
+    ],
+    "медицина": [
+        "медицина",
+        "медицинский",
+        "здоровье",
+        "врач",
+        "болезнь",
+        "лечение",
+        "пациент",
         "здравоохранение",
     ],
 }
@@ -65,13 +86,11 @@ def fetch_news(db: Session) -> list[News]:
         if not url:
             continue
 
-        # Пропускаем повторные ссылки внутри одной RSS-загрузки.
         if url in seen_urls:
             continue
 
         seen_urls.add(url)
 
-        # Проверяем, есть ли новость в базе данных.
         existing_news = db.scalar(
             select(News).where(News.url == url)
         )
@@ -153,17 +172,17 @@ def get_personalized_news(
             f"{news.title} {news.description or ''}"
         ).lower()
 
-    for interest in interests:
-        keywords = INTEREST_KEYWORDS.get(
-            interest,
-            [interest]
-        )
-
-        if any(keyword in text for keyword in keywords):
-            score += 5
-            reasons.append(
-                f"Совпадение с интересом: {interest}"
+        for interest in interests:
+            keywords = INTEREST_KEYWORDS.get(
+                interest,
+                [interest],
             )
+
+            if any(keyword in text for keyword in keywords):
+                score += 5
+                reasons.append(
+                    f"Совпадение с интересом: {interest}"
+                )
 
         if news.id in feedback_map:
             if feedback_map[news.id]:
